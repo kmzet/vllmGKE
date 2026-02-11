@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-3-8b-vllm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: llama-3-8b
+  template:
+    metadata:
+      labels:
+        app: llama-3-8b
+    spec:
+      containers:
+      - name: vllm-server
+        image: vllm/vllm-openai:latest
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+        env:
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-secret
+              key: token
+        command: ["python3", "-m", "vllm.entrypoints.openai.api_server"]
+        args:
+        - "--model"
+        - "meta-llama/Meta-Llama-3-8B-Instruct"
+        - "--gpu-memory-utilization"
+        - "0.95"
+        - "--max-model-len"
+        - "8192"
+        - "--tensor-parallel-size"
+        - "1" 
+        - "--dtype"
+        - "float16"
+        ports:
+        - containerPort: 8000
+        volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+      volumes:
+      - name: shm
+        emptyDir:
+          medium: Memory
