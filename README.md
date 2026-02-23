@@ -1,3 +1,4 @@
+> **Looking for the logic layer?** See my [ai-agent-reflexion](https://github.com/kmzet/ai-agent-reflexion) repository for the LangGraph agent that runs on this infrastructure.
 
 # Operation AI Architect: Sprint 1 - High-Performance Inference
 
